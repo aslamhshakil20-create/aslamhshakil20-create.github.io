@@ -42,6 +42,9 @@ select,.num{font:14px system-ui,sans-serif;padding:7px;border-radius:8px;border:
 #edwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #ed{max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:repeating-conic-gradient(#bbb 0 25%,#eee 0 50%) 0 0/20px 20px}
 #editor input[type=range]{width:160px}
+#lock{align-self:flex-start;width:150px}
+#lock[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+body.locked main input[type=range]{pointer-events:none;opacity:.4}
 #cur{position:fixed;z-index:10;pointer-events:none;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #111;box-sizing:border-box;transform:translate(-50%,-50%)}
 button,.file{min-height:40px;touch-action:manipulation}
 input[type=range]{height:28px;margin:0;accent-color:var(--acc)}
@@ -136,6 +139,7 @@ Separate blocks with an empty line. End headings with ":".
 <input type="color" id="bgcolor" value="#59d0f8" class="num" style="width:60px;height:38px;padding:2px" aria-label="Pick background color"></div>
 <div id="lightw">Darker ⟷ lighter<input type="range" id="light" min="-60" max="60" value="0" aria-label="Darker or lighter"></div>
 </div>
+<button type="button" id="lock" aria-pressed="false"></button>
 <div class="box card-only"><h2>Logo size and position</h2>
 <div>WhatsApp + Order Now size<input type="range" id="s_order" min="50" max="150" value="67" aria-label="WhatsApp + Order Now size"></div>
 <div>Robo logo size<input type="range" id="s_logo" min="50" max="150" value="62" aria-label="Robo logo size"></div>
@@ -612,6 +616,15 @@ function build(it){
   it.trim=trim;it.cv=o;it.w=o.width;it.h=o.height;
 }
 
+/* lock: stops sliders from moving by accident while scrolling on a phone */
+function setLock(on){
+  document.body.classList.toggle('locked',on);$('lock').setAttribute('aria-pressed',on);
+  $('lock').textContent=on?'🔒 Locked':'🔓 Unlocked';
+  $('lock').title=on?'Tap to unlock the sliders':'Tap to lock the sliders';
+  document.querySelectorAll('main input[type=range]').forEach(e=>e.tabIndex=on?-1:0);
+}
+$('lock').onclick=()=>setLock(!document.body.classList.contains('locked'));
+setLock(true); // every visit starts locked
 let tool='erase',undo=[],stroke=null,loop=null;
 function drawLoop(){
   eg.save();eg.lineWidth=Math.max(2,ed.width/ed.getBoundingClientRect().width*2.5);eg.lineJoin='round';
