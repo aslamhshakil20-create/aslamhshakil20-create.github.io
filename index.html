@@ -78,6 +78,7 @@ Short Description on Product
 Specifications:
 Driver IC BTS7960
 Input Voltage 5-24v"></textarea>
+<div>Title size<input type="range" id="s_title" min="50" max="180" value="100" aria-label="Title size"></div>
 <div class="row"><button id="ex">Load example</button><button id="clr">Clear all</button></div>
 <details><summary>How to write</summary><pre>First block = title (can be 2 lines)
 Start a title line with * for light blue
@@ -252,14 +253,15 @@ function arrange(){
     syncTools();return draw();
   }
   const p=parse($('txt').value), top=p.cols?1030:p.desc.length?(p.title.length>1?800:680):p.title.length>1?580:520;
+  const grow=Math.max(0,val('s_title')/100-1)*(125+165*Math.max(0,p.title.length-1)); // room for a bigger title
   const sides=p.lists.length, n=items.length;
-  const maxW=sides>1?1050:sides?1150:1500, maxH=1570-top;
+  const maxW=sides>1?1050:sides?1150:1500, maxH=1570-top-grow;
   const slots={1:[[0,0,1,1]],2:[[-.2,.12,.7,.75],[.2,-.14,.7,.75]],3:[[-.3,0,.45,.7],[0,-.1,.45,.7],[.3,0,.45,.7]],4:[[-.25,-.22,.5,.5],[.25,-.22,.5,.5],[-.25,.25,.5,.5],[.25,.25,.5,.5]]}[n]||[];
   items.forEach((it,i)=>{
     const [fx,fy,fw,fh]=slots[i];
     it.rot=0;it.scale=it.base=Math.min(maxW*fw/it.w,maxH*fh/it.h);
     it.dx=fx*maxW;
-    it.dy=n===1?1600-it.h*it.scale/2-1590:(top+1640)/2+fy*maxH-1590;
+    it.dy=n===1?1600-it.h*it.scale/2-1590:(top+grow+1640)/2+fy*maxH-1590;
   });
   items.forEach(it=>it.moved=false);syncTools();draw();
 }
@@ -358,9 +360,10 @@ function render(){
     if(g.measureText(title[0]).width>2900){g.font=`900 150px ${TF}`;title=wrap(title[0],g.measureText(title[0]).width*.6)}
   }
   title=title.slice(0,3);
-  let y=title.length>1?360:390;
-  title.forEach((t,i)=>{titleLine(t,y+i*165,140)});
-  y+=(title.length-1)*165;
+  const tk=val('s_title')/100;
+  let y=(title.length>1?360:390)+Math.max(0,tk-1)*80; // a bigger title moves down, clear of the header
+  title.forEach((t,i)=>{titleLine(t,y+i*165*tk,140*tk)});
+  y+=(title.length-1)*165*tk+Math.max(0,tk-1)*45; // keep the description clear of big letters
   const desc=p.desc.length?p.desc:(p.title.length?[]:['Short Description on Product']);
   if(desc.length){
     g.font=`500 72px ${BF}`;const rows=[];desc.forEach(d=>rows.push(...wrap(d,2150)));
@@ -797,7 +800,7 @@ $('ex').onclick=()=>{$('txt').value=EXAMPLE;changed()};
 $('clr').onclick=()=>{$('txt').value='';items=[];sel=null;thumbs();changed()};
 for(const id of ['order','logo','shop','podium'])$(id).onchange=draw;
 
-const KEEP=['s_order','s_logo','s_shop','textY','podX','logoX'];
+const KEEP=['s_order','s_logo','s_shop','textY','podX','logoX','s_title'];
 function keep(){try{localStorage.setItem('pc-set',JSON.stringify(KEEP.map(val)))}catch(e){}}
 function bgUi(){const m=$('bgmode').value;$('lightw').hidden=m!=='custom'}
 function bgSave(){try{localStorage.setItem('pc-bg',JSON.stringify([$('bgmode').value,$('bgcolor').value,$('light').value]))}catch(e){}bgUi();draw()}
